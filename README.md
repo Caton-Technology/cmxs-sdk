@@ -10,7 +10,7 @@ Moreover, it is versatile, supporting multiple operating systems, including Linu
 
 If you have any questions or need other platform or OS, please contact with us. Our email is github@catontechnology.com .
 
-All released packages have documents and examples showing how to use Caton Media XStream SDK. For more examples please visit <a href="https://github.com/caton-cmxs-examples/caton-cmxs-examples"> Caton CMXS Examples git </a>.
+All released packages have documents and examples showing how to use Caton Media XStream SDK. For more examples please visit <a href="https://github.com/Caton-Technology/caton-cmxs-examples"> Caton CMXS Examples git </a>.
 
 
 # System Requirment
@@ -270,3 +270,4 @@ Another one use the following params:
 ```
 
 4) Receie RTP data from multicast port 8886
+
