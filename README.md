@@ -21,7 +21,7 @@ Linux 3.10.0 and later, gcc 4.8.5 and later
 
 ## Windows
 
-Windows 10 and later. MSVC 140. The MSVC 140 can be got from https://learn.microsoft.com/en-ca/cpp/windows/latest-supported-vc-redist?view=msvc-170#visual-studio-2015-2017-2019-and-2022 .
+Windows 10 and later. MSVC 140. The MSVC 140 can be get from https://learn.microsoft.com/en-ca/cpp/windows/latest-supported-vc-redist?view=msvc-170#visual-studio-2015-2017-2019-and-2022 .
 
 ## macOS
 
@@ -59,11 +59,11 @@ and the server please use "https://caton.cloud".
 
 C Interface examples shows how to use the C interface.
 
-There are two examples.
-
 The example_c.c shows the simple usage of C interface.
 
 The example_c_select.c shows how to use selector in receiver.
+
+The example_c_redundancy.c shows how to use redundancy.
 
 
 ### Build the examples
@@ -74,27 +74,34 @@ We can use CMakeList.txt to generate a makefile and make it.
 
 you can generate makefile as:
 
- cmake -S . -B /path/to/cmake/output \
+```
+
+cmake -S . -B /path/to/cmake/output \
     [-DEXAMPLE_INC_DIR_CMXS=/path/to/cmxs/include] \
     [-DEXAMPLE_LIB_DIR_CMXS=/path/to/cmxs/lib] \
     [-DEXAMPLE_OUTPUT_DIR=/path/to/output] \
     [cross compile options]
+```
 
- then run make to build it.
+then run make to build it.
 
 
 #### On Windows:
 
 
- Firstly, establish the environment by run vcvarsall.bat
+Firstly, establish the environment by run vcvarsall.bat
 
- secondly, you can generate makefile as:
+secondly, you can generate makefile as:
 
- cmake -G"NMake Makefiles" -S . -B /path/to/cmake/output \
+```
+
+cmake -G"NMake Makefiles" -S . -B /path/to/cmake/output \
     [-DEXAMPLE_INC_DIR_CMXS=/path/to/cmxs/include] \
     [-DEXAMPLE_LIB_DIR_CMXS=/path/to/cmxs/lib] \
     [-DEXAMPLE_OUTPUT_DIR=/path/to/output] \
     [cross compile options]
+
+```
 
 then run nmake to build it.
 
@@ -102,28 +109,75 @@ then run nmake to build it.
 
  * For sending data:
 
-  ./cmxs_c_example -s https://hello.caton.cloud -d hello_device -k hello_key -m send
+```
+   
+./cmxs_c_example -s https://hello.caton.cloud -d hello_device -k hello_key -m send
+  
+```
 
  * For receiving data:
 
-   simple example:
+simple example:
 
-  ./cmxs_c_example -s https://hello.caton.cloud -d hello_device2 -k hello_key2 -m receive
+```
+./cmxs_c_example -s https://hello.caton.cloud -d hello_device2 -k hello_key2 -m receive
+   
+```
 
-   selector example:
+selector example:
 
-  ./cmxs_c_example_select -s https://hello.caton.cloud -d hello_device2 -k hello_key2
+```
+./cmxs_c_example_select -s https://hello.caton.cloud -d hello_device2 -k hello_key2
+
+```
+
+  * For redundancy:
+
+1) Send multicast RTP data to port 8888.
+
+2) Send data:
+
+The one use the following params:
+
+```
+./cmxs_c_example_redundancy -s https://hello.caton.cloud -d src_dev_1 -k hellow_key -m send --local_ip 127.0.0.1 --peer_ip 127.0.0.1 --local_redundancy_port 5000 --local_timesync_port 5001 --peer_redundancy_port 6000 --peer_timesync_port 6001 --local_data_port 7000 --peer_data_port 8000 --ptp_if_ip 192.168.29.128 --ptp_multicast_ip 224.0.0.88 --ptp_port 8888
+
+```
+
+Another one use the following params:
+
+```
+./cmxs_c_example_redundancy -s https://hello.caton.cloud -d src_dev_2 -k hellow_key -m send --local_ip 127.0.0.1 --peer_ip 127.0.0.1 --local_redundancy_port 6000 --local_timesync_port 6001 --peer_redundancy_port 5000 --peer_timesync_port 5001 --local_data_port 8000 --peer_data_port 7000 --ptp_if_ip 192.168.29.128 --ptp_multicast_ip 224.0.0.88 --ptp_port 8888
+
+```
+
+3) Receive data:
+
+The one use the following params:
+
+```
+./cmxs_c_example_redundancy -s https://hello.caton.cloud -d out_dev_1 -k hello_key -m receive --local_ip 127.0.0.1 --peer_ip 127.0.0.1 --local_redundancy_port 3000 --local_timesync_port 3001 --peer_redundancy_port 4000 --peer_timesync_port 4001 --local_data_port 9000 --peer_data_port 10000 --ptp_if_ip 192.168.29.128 --ptp_multicast_ip 224.0.0.86 --ptp_port 8886
+
+```
+
+Another one use the following params:
+
+```
+./cmxs_c_example_redundancy -s https://hello.caton.cloud -d out_dev_2 -k hello_key -m receive --local_ip 127.0.0.1 --peer_ip 127.0.0.1 --local_redundancy_port 4000 --local_timesync_port 4001 --peer_redundancy_port 3000 --peer_timesync_port 3001 --local_data_port 10000 --peer_data_port 9000 --ptp_if_ip 192.168.29.128 --ptp_multicast_ip 224.0.0.86 --ptp_port 8886
+```
+
+4) Receie RTP data from multicast port 8886
 
 
 ## C++ Interface examples
 
 C++ Interface example shows how to use the C++ interface.
 
-There are two examples.
-
-The example_cpp.cpp shows the simple usage of C interface.
+The example_cpp.cpp shows the simple usage of C++ interface.
 
 The example_cpp_select.cpp shows how to use selector in receiver.
+
+The example_c_redundancy.cpp shows how to use redundancy.
 
 
 ### Build the examples
@@ -134,13 +188,15 @@ We can use CMakeList.txt to generate a makefile and make it.
 
 you can generate makefile as:
 
- cmake -S . -B /path/to/cmake/output \
+```
+cmake -S . -B /path/to/cmake/output \
     [-DEXAMPLE_INC_DIR_CMXS=/path/to/cmxs/include] \
     [-DEXAMPLE_LIB_DIR_CMXS=/path/to/cmxs/lib] \
     [-DEXAMPLE_OUTPUT_DIR=/path/to/output] \
     [cross compile options]
+```
 
- then run make to build it.
+then run make to build it.
 
 #### On Windows
 
@@ -148,11 +204,13 @@ Firstly, establish the environment by run vcvarsall.bat
 
 secondly, you can generate makefile as:
 
- cmake -G"NMake Makefiles" -S . -B /path/to/cmake/output \
+```
+cmake -G"NMake Makefiles" -S . -B /path/to/cmake/output \
     [-DEXAMPLE_INC_DIR_CMXS=/path/to/cmxs/include] \
     [-DEXAMPLE_LIB_DIR_CMXS=/path/to/cmxs/lib] \
     [-DEXAMPLE_OUTPUT_DIR=/path/to/output] \
     [cross compile options]
+```
 
 then run nmake to build it.
 
@@ -160,78 +218,55 @@ then run nmake to build it.
 
  * For sending data:
 
-  ./cmxs_cpp_example -s https://hello.caton.cloud -d hello_device -k hello_key -m send
+```
+./cmxs_cpp_example -s https://hello.caton.cloud -d hello_device -k hello_key -m send
+```
 
  * For receiving data:
 
-   simple example:
+simple example:
 
-  ./cmxs_cpp_example -s https://hello.caton.cloud -d hello_device2 -k hello_key2 -m receive
+```
+./cmxs_cpp_example -s https://hello.caton.cloud -d hello_device2 -k hello_key2 -m receive
 
-   selector example:
+```
 
-  ./cmxs_cpp_example_select -s https://hello.caton.cloud -d hello_device2 -k hello_key2
+selector example:
 
+```
+./cmxs_cpp_example_select -s https://hello.caton.cloud -d hello_device2 -k hello_key2
+```
 
+  * For redundancy:
 
-## VLC access plugin example
+1) Send multicast RTP data to port 8888.
 
-VLC access plugin example shows how to write a VLC access plugin by SDK.
+2) Send data:
 
-VLC 3.0.16 is required. The source code can be got from https://github.com/videolan/vlc . The binary can be got from https://www.videolan.org/vlc/releases/3.0.16.html .
+The one use the following params:
 
+```
+./cmxs_cpp_example_redundancy -s https://hello.caton.cloud -d src_dev_1 -k hellow_key -m send --local_ip 127.0.0.1 --peer_ip 127.0.0.1 --local_redundancy_port 5000 --local_timesync_port 5001 --peer_redundancy_port 6000 --peer_timesync_port 6001 --local_data_port 7000 --peer_data_port 8000 --ptp_if_ip 192.168.29.128 --ptp_multicast_ip 224.0.0.88 --ptp_port 8888
+```
 
-### Build the example
+Another one use the following params:
 
-We can use CMakeList.txt to generate a makefile and make it.
+```
+./cmxs_cpp_example_redundancy -s https://hello.caton.cloud -d src_dev_2 -k hellow_key -m send --local_ip 127.0.0.1 --peer_ip 127.0.0.1 --local_redundancy_port 6000 --local_timesync_port 6001 --peer_redundancy_port 5000 --peer_timesync_port 5001 --local_data_port 8000 --peer_data_port 7000 --ptp_if_ip 192.168.29.128 --ptp_multicast_ip 224.0.0.88 --ptp_port 8888
+```
 
-#### On Windows
+3) Receive data:
 
-Firstly, establish the environment by run vcvarsall.bat
+The one use the following params:
 
-secondly, you can generate makefile as:
+```
+./cmxs_cpp_example_redundancy -s https://hello.caton.cloud -d out_dev_1 -k hello_key -m receive --local_ip 127.0.0.1 --peer_ip 127.0.0.1 --local_redundancy_port 3000 --local_timesync_port 3001 --peer_redundancy_port 4000 --peer_timesync_port 4001 --local_data_port 9000 --peer_data_port 10000 --ptp_if_ip 192.168.29.128 --ptp_multicast_ip 224.0.0.86 --ptp_port 8886
+```
 
- cmake -G"NMake Makefiles" -S . -B /path/to/out \
-    [-DEXAMPLE_INC_DIR_CMXS=/path/to/cmxs/include] \
-    [-DEXAMPLE_INC_DIR_VLC=/path/to/vlc/includ/plugins] \
-    [-DEXAMPLE_LIB_DIR_CMXS=/path/to/cmxs/lib] \
-    [-DEXAMPLE_LIB_DIR_VLC=/path/to/vlc/lib]
-    [-DEXAMPLE_OUTPUT_DIR=/path/to/output] \
+Another one use the following params:
 
-then run nmake to build it.
+```
+./cmxs_cpp_example_redundancy -s https://hello.caton.cloud -d out_dev_2 -k hello_key -m receive --local_ip 127.0.0.1 --peer_ip 127.0.0.1 --local_redundancy_port 4000 --local_timesync_port 4001 --peer_redundancy_port 3000 --peer_timesync_port 3001 --local_data_port 10000 --peer_data_port 9000 --ptp_if_ip 192.168.29.128 --ptp_multicast_ip 224.0.0.86 --ptp_port 8886
+```
 
-
-#### On macOS
-
-you can generate makefile as:
- cmake -S . -B /path/to/out \
-    [-DEXAMPLE_INC_DIR_CMXS=/path/to/cmxs/include] \
-    [-DEXAMPLE_INC_DIR_VLC=/path/to/vlc/includ/plugins] \
-    [-DEXAMPLE_LIB_DIR_CMXS=/path/to/cmxs/lib] \
-    [-DEXAMPLE_LIB_DIR_VLC=/path/to/vlc/lib]
-    [-DEXAMPLE_OUTPUT_DIR=/path/to/output] \
-    [cross compile options]
-
- then run make to build it.
-
-### Run the example
-
-#### On Windows
-
-1. Copy the built libaccess_cmxs_plugin to the VLC plugin path.
-2. Copy cmxssdk.dll to %WINDOWS%\system32\
-3. run VLC.
-4. open media.
-
-"Media" menu -> Open Network..., use the url: cmxs://hello.caton.cloud[?[device=xx&][key=xx&][data_len=xx]]]
-
-the parameters in [] also can be set in setting dialog. For set them: "Tools" menu -> Preference -> All -> Input/Codec -> Access modles -> cmxs, then fill the needed parameters.
-
-#### On macOS
-
-1. Copy the built libaccess_cmxs_plugin to the VLC plugin path.
-2. run VLC.
-3. open media.
-
-"File" menu -> Open Network..., use the url: cmxs://hello.caton.cloud[?[device=xx&][key=xx&][data_len=xx]]
-the parameters in [] also can be set in setting dialog. For set them: "VLC media player" menu -> Preference -> Show All -> Input/Codec -> Access modles -> cmxs, then fill the needed parameters.
+4) Receie RTP data from multicast port 8886
